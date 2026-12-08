@@ -1,0 +1,110 @@
+# -*- coding: utf-8 -*-
+"""图二：义理 SVG，viewBox 760×400，纸墨五色，一图一断语。
+用法：python3 scripts/fig/fig2.py [n...]
+"""
+import os, sys
+
+PAPER = '#F5EEDE'
+INK = '#34302C'
+FADE = '#766C62'
+ZHE = '#A45C30'
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'assets', 'fig2')
+
+
+def esc(s):
+    return s.replace('&', '&amp;').replace('<', '&lt;')
+
+
+def T(x, y, s, size=18, col=INK, anchor='start', bold=False):
+    w = ' font-weight="700"' if bold else ''
+    return ('<text x="%d" y="%d" font-size="%d" fill="%s" text-anchor="%s"%s>%s</text>'
+            % (x, y, size, col, anchor, w, esc(s)))
+
+
+def R(x, y, w, h, sw=1.4, col=INK):
+    return '<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="%s" stroke-width="%s"/>' % (x, y, w, h, col, sw)
+
+
+def L(x1, y1, x2, y2, sw=1.2, col=FADE, dash=None):
+    d = ' stroke-dasharray="%s"' % dash if dash else ''
+    return '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="%s"%s/>' % (x1, y1, x2, y2, col, sw, d)
+
+
+def DOT(x, y, r=3, col=ZHE):
+    return '<circle cx="%d" cy="%d" r="%d" fill="%s"/>' % (x, y, r, col)
+
+
+def arrow(x1, y1, x2, y2, col=FADE, sw=1.2):
+    return L(x1, y1, x2, y2, sw, col) + '<path d="M%d,%d l-7,-3 l0,6 z" fill="%s"/>' % (x2, y2, col)
+
+
+def frame():
+    out = ['<rect x="0" y="0" width="760" height="400" fill="%s"/>' % PAPER]
+    out.append(R(30, 20, 700, 360, 1.2, ZHE))
+    out.append(R(38, 28, 684, 344, 0.6, ZHE))
+    return out
+
+
+def title_block(t):
+    y = 62
+    parts = []
+    for ch in t:
+        parts.append(T(700, y, ch, 17, FADE, 'middle'))
+        y += 21
+    return [''.join(parts)], y
+
+
+def concl(y, s):
+    return [L(120, y - 8, 640, y - 8, 0.6, ZHE), T(380, y + 22, s, 19, ZHE, 'middle', True)]
+
+
+def seal():
+    return ('<rect x="672" y="322" width="26" height="26" fill="%s"/>'
+            '<text x="685" y="336" font-size="11" fill="%s" text-anchor="middle">潤</text>'
+            '<text x="685" y="347" font-size="11" fill="%s" text-anchor="middle">澤</text>' % (ZHE, PAPER, PAPER))
+
+
+# ---------- 帧 ----------
+
+def f1():
+    """001 卷一：地异而义同——上名、中义、下字。"""
+    s, _ = title_block('方言第一　地異義同')
+    # 上排：三地
+    places = [('楚', 190), ('齊宋', 380), ('齊宋之間', 570)]
+    for (lab, x) in places:
+        w = 96 if lab != '齊宋之間' else 118
+        s += [R(x - w // 2, 74, w, 34, 1.2, FADE), T(x, 98, lab, 14, FADE, 'middle')]
+        s += [L(x, 108, 380, 168, 1.0)]
+    # 中：一义
+    s += [R(316, 168, 128, 46, 2.0), T(380, 199, '知', 24, INK, 'middle', True)]
+    # 下排：三字
+    words = [('黨', 190), ('曉', 380), ('哲', 570)]
+    for (ch, x) in words:
+        s += [R(x - 34, 258, 68, 40, 1.4), T(x, 285, ch, 20, INK, 'middle')]
+        s += [L(380, 214, x, 258, 1.0, ZHE)]
+    s += [T(190, 318, '楚謂之黨', 11, FADE, 'middle'),
+          T(570, 318, '齊宋之間謂之哲', 11, FADE, 'middle'),
+          T(380, 318, '齊宋或曰曉', 11, FADE, 'middle')]
+    s += concl(344, '方者，非地之謂，乃語之謂')
+    s += [seal()]
+    return s
+
+
+FIGS = {1: f1}
+
+
+def build(n):
+    body = frame() + FIGS[n]()
+    svg = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">'
+           + ''.join(body) + '</svg>')
+    os.makedirs(OUT, exist_ok=True)
+    p = os.path.join(OUT, '%03d.svg' % n)
+    open(p, 'w', encoding='utf-8').write(svg)
+    print('fig2', n, '->', p)
+
+
+if __name__ == '__main__':
+    ns = [int(a) for a in sys.argv[1:]] or sorted(FIGS)
+    for n in ns:
+        build(n)

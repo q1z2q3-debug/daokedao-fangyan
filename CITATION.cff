@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "润泽说 道可道之方言"
+message: "引用本书请用下列信息"
+type: book
+authors:
+  - family-names: "乔"
+    given-names: "忠"
+    alias: "润泽"
+    name-particle: ""
+version: "0.1.0"
+date-released: "2026-12-08"
+license: "CC-BY-NC-SA-4.0"
+url: "https://q1z2q3-debug.github.io/daokedao-fangyan/"
+repository-code: "https://github.com/q1z2q3-debug/daokedao-fangyan"
+abstract: "《方言》十三卷逐卷导读：一篇一卷、断语立骨、双图加田字格。底本四库全书本（漢籍リポジトリ KR1j0006），参校戴震《方言疏证》、钱绎《方言笺疏》、王念孙《方言疏证补》。"

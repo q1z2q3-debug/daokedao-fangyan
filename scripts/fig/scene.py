@@ -1,0 +1,141 @@
+# -*- coding: utf-8 -*-
+"""图一：纸本（1328×699），Pillow 分层手绘。
+画布 760×400，三倍超采（SS=3），落盘 resize 1328×699。
+五色：纸(245,238,222) 墨(52,48,44) 淡(118,112,102) 赭(164,92,48) 白(250,247,240)
+用法：python3 scripts/fig/scene.py [n...]
+"""
+import os, sys, random, math
+from PIL import Image, ImageDraw, ImageFont
+
+SERIF = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc'
+SERIF_B = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc'
+W, H, SS = 760, 400, 3
+KW = 0.95
+PAPER = (245, 238, 222)
+INK = (52, 48, 44)
+FADE = (118, 112, 102)
+ZHE = (164, 92, 48)
+WHITE = (250, 247, 240)
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'assets', 'fig1')
+
+
+def canvas():
+    img = Image.new('RGB', (int(W * SS), int(H * SS)), PAPER)
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(20261208)
+    for _ in range(int(9000 * KW)):
+        x, y = rnd.randrange(img.width), rnd.randrange(img.height)
+        c = rnd.randrange(18)
+        d.point((x, y), fill=(236 - c, 229 - c, 212 - c))
+    for _ in range(240):
+        x, y = rnd.randrange(img.width), rnd.randrange(img.height)
+        r = rnd.randrange(30, 130) * SS // 3
+        d.ellipse([x - r, y - r, x + r, y + r], outline=(238, 231, 214))
+    return img, d
+
+
+def P(x, y):
+    return (int(x * SS), int(y * SS))
+
+
+def ink(d, pts, w=2.2, col=INK, jit=0.7):
+    rnd = random.Random(hash(tuple(pts[:3])) % 99991)
+    for k in range(2):
+        pp = []
+        for (x, y) in pts:
+            pp.append(P(x + rnd.uniform(-jit, jit), y + rnd.uniform(-jit, jit)))
+        d.line(pp, fill=col, width=max(1, int(w * SS * 0.7)))
+
+
+def arc(d, cx, cy, r, a0, a1, w=2.0, col=INK):
+    d.arc([(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS],
+          a0, a1, fill=col, width=max(1, int(w * SS * 0.7)))
+
+
+def line(d, x0, y0, x1, y1, w=1.8, col=INK):
+    d.line([P(x0, y0), P(x1, y1)], fill=col, width=max(1, int(w * SS * 0.7)))
+
+
+def box(d, x0, y0, x1, y1, w=1.8, col=INK):
+    ink(d, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], w=w, col=col)
+
+
+def dot(d, x, y, r=3, col=ZHE):
+    d.ellipse([x * SS - r * SS, y * SS - r * SS, x * SS + r * SS, y * SS + r * SS], fill=col)
+
+
+def txt(d, x, y, s, size=22, col=INK, bold=False, anchor='mm'):
+    f = ImageFont.truetype(SERIF_B if bold else SERIF, int(size * SS))
+    d.text((x * SS, y * SS), s, font=f, fill=col, anchor=anchor)
+
+
+def caption(d, x, y, s, size=15, col=FADE):
+    f = ImageFont.truetype(SERIF, int(size * SS))
+    for i, ch in enumerate(s):
+        d.text((x * SS, (y + i * size * 1.12) * SS), ch, font=f, fill=col, anchor='mt')
+
+
+def seal(d, x, y, s=26):
+    d.rectangle([x * SS, y * SS, (x + s) * SS, (y + s) * SS], fill=ZHE)
+    f = ImageFont.truetype(SERIF, int(s * 0.62 * SS))
+    d.text(((x + s / 2) * SS, ((y + s * 0.28) * SS)), '潤', font=f, fill=PAPER, anchor='mm')
+    d.text(((x + s / 2) * SS, ((y + s * 0.74) * SS)), '澤', font=f, fill=PAPER, anchor='mm')
+
+
+# ---------- 场景 ----------
+
+def sc_yuxuan(d):
+    """001 卷一：輶轩采语。左车右简，四面地名以细线汇于简卷。"""
+    txt(d, 300, 28, '方言第一　輶軒采語　四面之語，一车归简', 13, FADE)
+    # 车（左侧，侧面简笔）
+    for cx in (104, 196):
+        arc(d, cx, 268, 26, 0, 360, w=2.2)
+        arc(d, cx, 268, 20, 0, 360, w=0.9, col=FADE)
+        for a in range(0, 360, 60):
+            rad = math.radians(a)
+            line(d, cx, 268, cx + 20 * math.cos(rad), 268 + 20 * math.sin(rad), w=0.8, col=FADE)
+        dot(d, cx, 268, 2.6)
+    box(d, 82, 192, 214, 238, w=2.0)
+    ink(d, [(82, 212), (214, 212)], w=0.8, col=FADE)
+    ink(d, [(214, 222), (248, 226)], w=1.8)                 # 辕
+    ink(d, [(242, 218), (242, 236), (258, 238)], w=1.2, col=FADE)   # 轭
+    ink(d, [(88, 192), (86, 180), (110, 172), (148, 170), (186, 172), (210, 180), (208, 192)], w=1.6)  # 盖
+    txt(d, 148, 312, '輶　軒', 12, FADE)
+    # 简卷（右侧）
+    for i in range(9):
+        x = 470 + i * 14
+        box(d, x, 150, x + 10, 288, w=0.7, col=FADE)
+    ink(d, [(466, 196), (598, 196)], w=1.2, col=ZHE)
+    ink(d, [(466, 250), (598, 250)], w=1.2, col=ZHE)
+    txt(d, 532, 138, '所　采', 12, FADE)
+    txt(d, 532, 308, '绝代语・别国方言', 11, FADE)
+    # 四面地名，细线汇向简卷左缘
+    places = [('秦晉', 74, 74), ('趙魏燕代', 268, 62), ('齊魯宋衞', 430, 66),
+              ('陳楚', 660, 132), ('吳揚', 660, 214), ('朝鮮洌水', 640, 286)]
+    for (s2, x, y) in places:
+        txt(d, x, y, s2, 13, INK)
+        dot(d, x, y + 12, 2.0, FADE)
+        ink(d, [(x + (4 if x < 330 else -4), y + 16), (470, 196 + (y - 74) * 0.22)], w=0.7, col=ZHE, jit=0.25)
+    # 车与简之间一线：采得而载归
+    ink(d, [(262, 222), (466, 222)], w=1.0, col=ZHE, jit=0.3)
+    txt(d, 354, 204, '載　歸', 10, FADE)
+    caption(d, 700, 60, '方言卷一　輶軒使者')
+    seal(d, 676, 316)
+
+
+SCENES = {1: sc_yuxuan}
+
+
+def build(n):
+    img, d = canvas()
+    SCENES[n](d)
+    os.makedirs(OUT, exist_ok=True)
+    p = os.path.join(OUT, '%03da-tu1.jpg' % n)
+    img.resize((1328, 699), Image.LANCZOS).save(p, quality=92)
+    print('fig1', n, '->', p)
+
+
+if __name__ == '__main__':
+    ns = [int(a) for a in sys.argv[1:]] or sorted(SCENES)
+    for n in ns:
+        build(n)
