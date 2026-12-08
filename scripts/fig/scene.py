@@ -413,7 +413,40 @@ def sc_ji(d):
     seal(d, 676, 316)
 
 
-SCENES = {1: sc_yuxuan, 2: sc_mei, 3: sc_sheng, 4: sc_yi, 5: sc_qi, 6: sc_song, 7: sc_huo, 8: sc_hu, 9: sc_ji}
+def sc_you(d):
+    """010 卷十：江上一舟，游即是戏。"""
+    txt(d, 300, 26, '方言第十　南楚江湘　游即是戲', 13, FADE)
+    # 水波（在舟下）
+    for (y, a) in ((300, 3), (312, 5), (324, 7)):
+        pts = []
+        x = 80
+        up = True
+        while x < 660:
+            pts.append((x, y + (-a if up else a)))
+            up = not up
+            x += 30
+        ink(d, pts, w=0.9, col=FADE, jit=0.2)
+    # 水面线
+    ink(d, [(80, 252), (660, 252)], w=0.6, col=FADE)
+    # 舟
+    arc(d, 350, 252, 70, 0, 180, w=1.9)
+    ink(d, [(280, 252), (420, 252)], w=1.8)
+    ink(d, [(280, 252), (266, 238)], w=1.5)
+    ink(d, [(420, 252), (434, 238)], w=1.5)
+    # 人（背影）
+    arc(d, 350, 204, 12, 0, 360, w=1.6)
+    ink(d, [(332, 222), (368, 222)], w=1.5)
+    ink(d, [(334, 222), (338, 244)], w=1.1, col=FADE)
+    ink(d, [(366, 222), (362, 244)], w=1.1, col=FADE)
+    txt(d, 350, 348, '媱　愓　嬉', 14, INK)
+    txt(d, 350, 372, '江沅之間謂戲爲媱', 10, FADE)
+    # 远岸
+    ink(d, [(520, 226), (668, 214)], w=0.9, col=FADE)
+    caption(d, 700, 60, '方言卷十　南楚之語')
+    seal(d, 676, 316)
+
+
+SCENES = {1: sc_yuxuan, 2: sc_mei, 3: sc_sheng, 4: sc_yi, 5: sc_qi, 6: sc_song, 7: sc_huo, 8: sc_hu, 9: sc_ji, 10: sc_you}
 
 
 def build(n):
