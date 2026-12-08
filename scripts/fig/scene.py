@@ -446,7 +446,36 @@ def sc_you(d):
     seal(d, 676, 316)
 
 
-SCENES = {1: sc_yuxuan, 2: sc_mei, 3: sc_sheng, 4: sc_yi, 5: sc_qi, 6: sc_song, 7: sc_huo, 8: sc_hu, 9: sc_ji, 10: sc_you}
+def sc_chan(d):
+    """011 卷十一：一蝉之形（俯视），四地之名。"""
+    txt(d, 300, 26, '方言第十一　蟬之形　名近二十', 13, FADE)
+    # 头
+    d.ellipse([366 * SS, 160 * SS, 396 * SS, 178 * SS], outline=INK, width=int(1.4 * SS * 0.7))
+    dot(d, 374, 168, 1.7)
+    dot(d, 388, 168, 1.5)
+    # 胸
+    d.ellipse([362 * SS, 176 * SS, 400 * SS, 206 * SS], outline=INK, width=int(1.5 * SS * 0.7))
+    # 腹
+    ink(d, [(370, 202), (366, 268), (394, 268), (392, 202)], w=1.5)
+    ink(d, [(366, 268), (394, 268)], w=1.2)
+    ink(d, [(370, 220), (392, 220)], w=0.6, col=FADE)
+    ink(d, [(368, 240), (393, 240)], w=0.6, col=FADE)
+    # 双翅
+    ink(d, [(366, 184), (334, 240), (344, 258), (376, 208)], w=1.2)
+    ink(d, [(398, 184), (428, 240), (418, 258), (386, 208)], w=1.2)
+    ink(d, [(358, 212), (342, 246)], w=0.6, col=FADE)
+    ink(d, [(408, 212), (422, 246)], w=0.6, col=FADE)
+    # 足
+    for (x0, y0, x1, y1) in ((364, 210, 346, 236), (396, 210, 414, 236),
+                             (366, 218, 352, 248), (394, 218, 408, 248)):
+        ink(d, [(x0, y0), (x1, y1)], w=1.0)
+    txt(d, 320, 344, '齊　螇螰　　楚　蟪蛄', 10, FADE)
+    txt(d, 320, 364, '秦　蛥蚗　　關東　虭蟧', 10, FADE)
+    caption(d, 700, 60, '方言卷十一　蟲名')
+    seal(d, 676, 316)
+
+
+SCENES = {1: sc_yuxuan, 2: sc_mei, 3: sc_sheng, 4: sc_yi, 5: sc_qi, 6: sc_song, 7: sc_huo, 8: sc_hu, 9: sc_ji, 10: sc_you, 11: sc_chan}
 
 
 def build(n):
