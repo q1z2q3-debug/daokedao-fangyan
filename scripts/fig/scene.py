@@ -475,7 +475,37 @@ def sc_chan(d):
     seal(d, 676, 316)
 
 
-SCENES = {1: sc_yuxuan, 2: sc_mei, 3: sc_sheng, 4: sc_yi, 5: sc_qi, 6: sc_song, 7: sc_huo, 8: sc_hu, 9: sc_ji, 10: sc_you, 11: sc_chan}
+def sc_ban(d):
+    """012 卷十二：揣尺度高，跬为半步，睺为半盲。"""
+    txt(d, 300, 26, '方言第十二　以半計　揣・跬・睺', 13, FADE)
+    # 尺
+    ink(d, [(108, 214), (300, 214)], w=1.8)
+    for k in range(9):
+        x0 = 108 + k * 24
+        ink(d, [(x0, 214), (x0, 214 - (10 if k % 2 == 0 else 6))], w=0.9)
+    txt(d, 204, 246, '度高爲揣', 11, FADE)
+    # 步迹（长短两线）
+    ink(d, [(108, 288), (252, 288)], w=1.8)
+    ink(d, [(108, 288), (108, 296)], w=1.0)
+    ink(d, [(252, 288), (252, 296)], w=1.0)
+    txt(d, 262, 293, '一歩', 9, FADE)
+    ink(d, [(108, 322), (180, 322)], w=1.5, col=ZHE)
+    ink(d, [(108, 330), (108, 340)], w=0.8, col=ZHE)
+    ink(d, [(174, 330), (174, 340)], w=0.8, col=ZHE)
+    txt(d, 196, 348, '半歩爲跬', 11, FADE)
+    # 半盲之目
+    ink(d, [(520, 206), (560, 186), (600, 206), (560, 226), (520, 206)], w=1.5)
+    arc(d, 560, 206, 9, 0, 360, w=1.2)
+    ink(d, [(560, 197), (560, 215)], w=1.0, col=FADE)
+    for k in range(4):
+        ink(d, [(524 + k * 10, 206), (528 + k * 10, 206)], w=0.6, col=FADE)
+    txt(d, 560, 246, '半盲爲睺', 11, FADE)
+    txt(d, 380, 372, '一，蜀也，南楚謂之獨', 10, FADE)
+    caption(d, 700, 60, '方言卷十二　互訓之體')
+    seal(d, 676, 316)
+
+
+SCENES = {1: sc_yuxuan, 2: sc_mei, 3: sc_sheng, 4: sc_yi, 5: sc_qi, 6: sc_song, 7: sc_huo, 8: sc_hu, 9: sc_ji, 10: sc_you, 11: sc_chan, 12: sc_ban}
 
 
 def build(n):
